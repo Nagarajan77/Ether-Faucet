@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract EtherFaucet {
+    // Mapping to track the last time a user requested funds
+    mapping(address => uint256) public lastAccessTime;
+    
+    // Amount to dispense (0.1 Ether)
+    uint256 constant AMOUNT = 0.1 ether;
+    // Wait time (1 day)
+    uint256 constant WAIT_TIME = 1 days;
+
+    // Allow the contract to accept Ether deposits
+    receive() external payable {}
+
+    function requestEther() public {
+        // Check if enough time has passed
+        require(block.timestamp >= lastAccessTime[msg.sender] + WAIT_TIME, "Please wait before requesting again");
+        // Check if contract has enough funds
+        require(address(this).balance >= AMOUNT, "Insufficient funds in faucet");
+
+        // Update access time
+        lastAccessTime[msg.sender] = block.timestamp;
+
+        // Transfer Ether to the user
+        payable(msg.sender).transfer(AMOUNT);
+    }
+}
